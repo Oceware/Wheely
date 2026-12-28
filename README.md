@@ -18,7 +18,6 @@ It is plain HTML, CSS and JavaScript, with **no backend, no build step and no ex
 | **Names stay saved** | Removed winners are only hidden for the current visit (struck through in the list). The saved list stays complete: **Restore all** puts everyone back straight away, and the next visit starts with the full list. |
 | **Manage names** | Add one name (Enter), or paste several lines at once. Click a name to edit it, use 🗑 to remove it, or use **Bulk edit** to change everything as text. **Shuffle**, **Sort** and **Clear** are also available. |
 | **Several saved lists** | The **Lists** tab keeps every list you create, most recently used first. Click a list to load it, or ➕ to add its names to the current wheel. You can rename, duplicate or delete lists. Everything is saved automatically in the browser. |
-| **Winners history** | The 🏆 **Winners** button in the header (or a click on *Last winner*) opens every past winner with the list name and time. It can be copied to the clipboard or cleared. |
 | **Share link** | **Share** copies a URL that contains the current list, so a colleague who opens it gets the same names. |
 | **Responsive & accessible** | Works on desktop, tablet and phone. Keyboard friendly (press **Space** to spin), with screen-reader announcements and support for *reduced motion*. |
 
@@ -32,9 +31,8 @@ It is plain HTML, CSS and JavaScript, with **no backend, no build step and no ex
 4. When everyone has been picked, click **Restore all** to start again.
 5. Use the **Lists** tab to switch between teams or groups.
 6. Use the **Colors** tab to pick a color scheme, or create your own under **Edit my colors**: click a circle to change a color, **+ Add color** to add one, or **Copy selected scheme** to start from an existing scheme.
-7. Click 🏆 **Winners** in the header to see the history of winners.
 
-> **Where is my data?** Lists, settings and winners are stored in your browser's `localStorage` on your own device. Nothing is sent to a server. Each colleague has their own lists. To give someone a list, use **Share**.
+> **Where is my data?** Lists and settings are stored in your browser's `localStorage` on your own device. Nothing is sent to a server. Each colleague has their own lists. To give someone a list, use **Share**.
 
 ---
 
@@ -53,7 +51,6 @@ wheel-of-names/
 │   ├── confetti.js   # Lightweight confetti particle system
 │   ├── wheel.js      # Wheel drawing (canvas) + spin animation
 │   └── app.js        # App state, UI rendering and event handling
-├── .nojekyll         # Tells GitHub Pages to serve files as-is
 └── README.md
 ```
 
@@ -68,8 +65,7 @@ All paths are **relative** (`css/style.css`, `js/app.js`), so the site works at 
 1. Sign in to [github.com](https://github.com) and click **New repository** (the **+** at the top right).
 2. Name it, for example `wheel-of-names`, choose **Public**, and click **Create repository**.
 3. On the new repository page, click **uploading an existing file**.
-4. Drag in **the contents** of the `wheel-of-names` folder: `index.html`, `README.md`, `.nojekyll` and the `css` and `js` folders.
-   *Tip: `.nojekyll` is a hidden file. If your file explorer hides it, you can skip it. The site works without it.*
+4. Drag in **the contents** of the `wheel-of-names` folder: `index.html`, `README.md` and the `css` and `js` folders.
 5. Click **Commit changes**.
 6. Open **Settings → Pages** (left sidebar).
 7. Under **Build and deployment → Source**, choose **Deploy from a branch**. Then select branch **`main`**, folder **`/ (root)`**, and click **Save**.

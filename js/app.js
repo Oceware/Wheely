@@ -5,7 +5,6 @@
    {
      lists:    [{ id, title, names: [{ id, text }], createdAt, updatedAt, lastUsed }],
      currentId: id of the list shown on the wheel,
-     winners:  [{ name, list, time }]   (newest first)
      settings: { removeWinner, sound, duration, scheme, customColors }
    }
 
@@ -23,7 +22,6 @@
   /* ---------------- Constants ---------------- */
   const MAX_NAMES = 1000;
   const MAX_NAME_LENGTH = 80;
-  const MAX_WINNERS = 200;
 
   const DEFAULT_NAMES = ['Alice', 'Bob', 'Charlie', 'Diana', 'Ethan', 'Fatima', 'George', 'Hana'];
 
@@ -50,14 +48,11 @@
     restoreBtn: $('restoreBtn'), clearBtn: $('clearBtn'),
     removeWinnerToggle: $('removeWinnerToggle'), durationSelect: $('durationSelect'),
     savedLists: $('savedLists'), newListBtn: $('newListBtn'), dupListBtn: $('dupListBtn'),
-    winnerList: $('winnerList'), winnersEmpty: $('winnersEmpty'),
-    copyWinnersBtn: $('copyWinnersBtn'), clearWinnersBtn: $('clearWinnersBtn'),
-    namesBadge: $('namesBadge'), listsBadge: $('listsBadge'), winnersBadge: $('winnersBadge'),
+    namesBadge: $('namesBadge'), listsBadge: $('listsBadge'),
     winnerDialog: $('winnerDialog'), winnerTitle: $('winnerTitle'), winnerSub: $('winnerSub'),
     keepBtn: $('keepBtn'), continueBtn: $('continueBtn'),
     bulkDialog: $('bulkDialog'), bulkText: $('bulkText'), bulkSave: $('bulkSave'), bulkCancel: $('bulkCancel'),
     shareBtn: $('shareBtn'), soundBtn: $('soundBtn'),
-    historyBtn: $('historyBtn'), historyDialog: $('historyDialog'), historyClose: $('historyClose'),
     schemeGroups: $('schemeGroups'), customSwatches: $('customSwatches'),
     addColorBtn: $('addColorBtn'), copySchemeBtn: $('copySchemeBtn'),
     colorsSwatch: $('colorsSwatch'), brandLogo: $('brandLogo'),
@@ -85,7 +80,6 @@
     return {
       lists: [list],
       currentId: list.id,
-      winners: [],
       settings: {
         removeWinner: true, sound: true, duration: 6,
         scheme: Themes.DEFAULT_ID,                     // pastel by default
@@ -115,9 +109,6 @@
     return {
       lists,
       currentId: lists.some((l) => l.id === raw.currentId) ? raw.currentId : lists[0].id,
-      winners: Array.isArray(raw.winners)
-        ? raw.winners.filter((w) => w && typeof w.name === 'string').slice(0, MAX_WINNERS)
-        : [],
       settings: {
         removeWinner: s.removeWinner !== false,
         sound: s.sound !== false,
@@ -200,7 +191,6 @@
     renderWheel();
     renderNames();
     renderLists();
-    renderWinners();
     renderControls();
   }
 
@@ -331,25 +321,6 @@
       el.savedLists.appendChild(li);
     }
     el.listsBadge.textContent = state.lists.length;
-  }
-
-  function renderWinners() {
-    el.winnerList.textContent = '';
-    for (const w of state.winners) {
-      const li = document.createElement('li');
-      const name = document.createElement('span');
-      name.className = 'w-name';
-      name.textContent = w.name;
-      const meta = document.createElement('span');
-      meta.className = 'w-meta';
-      meta.textContent = `${w.list} · ${formatDate(w.time)}`;
-      li.append(name, meta);
-      el.winnerList.appendChild(li);
-    }
-    el.winnersEmpty.hidden = state.winners.length > 0;
-    el.winnersBadge.textContent = state.winners.length;
-    el.winnersBadge.hidden = !state.winners.length;
-    el.copyWinnersBtn.disabled = el.clearWinnersBtn.disabled = !state.winners.length;
   }
 
   function renderControls() {
@@ -604,7 +575,7 @@
   }
 
   async function spin() {
-    if (spinning || el.winnerDialog.open || el.bulkDialog.open || el.historyDialog.open) return;
+    if (spinning || el.winnerDialog.open || el.bulkDialog.open) return;
     if (editingId) { editingId = null; renderNames(); }
     const active = activeNames();
     if (!active.length) {
@@ -633,11 +604,8 @@
 
   function announceWinner(winner) {
     const list = current();
-    state.winners.unshift({ name: winner.text, list: list.title, time: now() });
-    state.winners.length = Math.min(state.winners.length, MAX_WINNERS);
     list.lastUsed = now();
     persist();
-    renderWinners();
 
     el.lastWinnerName.textContent = winner.text;
     el.lastWinner.hidden = false;
@@ -889,17 +857,6 @@
     }
   });
 
-  // Winners history
-  el.copyWinnersBtn.addEventListener('click', () => {
-    const text = state.winners.map((w) => `${w.name}\t${w.list}\t${new Date(w.time).toLocaleString()}`).join('\n');
-    copyText(text).then(() => toast('Winners copied'), () => toast('Could not copy'));
-  });
-  el.clearWinnersBtn.addEventListener('click', () => {
-    if (!confirm('Clear the winners history?')) return;
-    state.winners = [];
-    persist(); renderWinners();
-  });
-
   // Colors tab: pick a scheme
   el.schemeGroups.addEventListener('click', (e) => {
     const card = e.target.closest('.scheme-card');
@@ -941,16 +898,6 @@
     persist(); render();
     toast(`“${src.name}” copied to My colors`);
   });
-
-  // Winners history dialog (header button or the "Last winner" pill)
-  function openHistory() {
-    renderWinners();
-    el.historyDialog.showModal();
-  }
-  el.historyBtn.addEventListener('click', openHistory);
-  el.lastWinner.addEventListener('click', openHistory);
-  el.historyClose.addEventListener('click', () => el.historyDialog.close());
-  el.historyDialog.addEventListener('click', (e) => { if (e.target === el.historyDialog) el.historyDialog.close(); });
 
   // Keep several open tabs in sync
   window.addEventListener('storage', (e) => {

@@ -1,6 +1,6 @@
 /* =========================================================
    storage.js – persistence in the browser
-   - localStorage   : saved lists, winners history, settings
+   - localStorage   : saved lists and settings
                       (kept across visits)
    - sessionStorage : which names were already picked from the
                       wheel. It is cleared when the tab is closed,
