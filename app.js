@@ -50,7 +50,7 @@
     savedLists: $('savedLists'), newListBtn: $('newListBtn'), dupListBtn: $('dupListBtn'),
     namesBadge: $('namesBadge'), listsBadge: $('listsBadge'),
     winnerDialog: $('winnerDialog'), winnerTitle: $('winnerTitle'), winnerSub: $('winnerSub'),
-    continueBtn: $('continueBtn'),
+    keepBtn: $('keepBtn'), continueBtn: $('continueBtn'),
     bulkDialog: $('bulkDialog'), bulkText: $('bulkText'), bulkSave: $('bulkSave'), bulkCancel: $('bulkCancel'),
     shareBtn: $('shareBtn'), soundBtn: $('soundBtn'),
     schemeGroups: $('schemeGroups'), customSwatches: $('customSwatches'),
@@ -617,6 +617,7 @@
     el.winnerSub.textContent = state.settings.removeWinner
       ? `They will be removed from the wheel · ${remaining} name${remaining === 1 ? '' : 's'} left`
       : `Picked from “${list.title}”`;
+    el.keepBtn.hidden = !state.settings.removeWinner;
 
     el.winnerDialog.showModal();
     el.continueBtn.focus();
@@ -633,6 +634,7 @@
     render();
   });
   el.continueBtn.addEventListener('click', () => { dialogDecision = 'continue'; el.winnerDialog.close(); });
+  el.keepBtn.addEventListener('click', () => { dialogDecision = 'keep'; el.winnerDialog.close(); });
   // Click on the backdrop closes the dialog
   el.winnerDialog.addEventListener('click', (e) => { if (e.target === el.winnerDialog) el.winnerDialog.close(); });
 
