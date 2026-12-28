@@ -5,6 +5,7 @@
    {
      lists:    [{ id, title, names: [{ id, text }], createdAt, updatedAt, lastUsed }],
      currentId: id of the list shown on the wheel,
+     winners:  [{ name, list, time }]   (newest first)
      settings: { removeWinner, sound, duration, scheme, customColors }
    }
 
@@ -22,6 +23,7 @@
   /* ---------------- Constants ---------------- */
   const MAX_NAMES = 1000;
   const MAX_NAME_LENGTH = 80;
+  const MAX_WINNERS = 200;
 
   const DEFAULT_NAMES = ['Alice', 'Bob', 'Charlie', 'Diana', 'Ethan', 'Fatima', 'George', 'Hana'];
 
@@ -80,6 +82,7 @@
     return {
       lists: [list],
       currentId: list.id,
+      winners: [],
       settings: {
         removeWinner: true, sound: true, duration: 6,
         scheme: Themes.DEFAULT_ID,                     // pastel by default
@@ -109,6 +112,9 @@
     return {
       lists,
       currentId: lists.some((l) => l.id === raw.currentId) ? raw.currentId : lists[0].id,
+      winners: Array.isArray(raw.winners)
+        ? raw.winners.filter((w) => w && typeof w.name === 'string').slice(0, MAX_WINNERS)
+        : [],
       settings: {
         removeWinner: s.removeWinner !== false,
         sound: s.sound !== false,
@@ -604,6 +610,8 @@
 
   function announceWinner(winner) {
     const list = current();
+    state.winners.unshift({ name: winner.text, list: list.title, time: now() });
+    state.winners.length = Math.min(state.winners.length, MAX_WINNERS);
     list.lastUsed = now();
     persist();
 

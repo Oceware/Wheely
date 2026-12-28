@@ -520,6 +520,8 @@ kbd {
 .dialog-title { margin: 0 0 6px; font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; }
 .dialog .textarea { margin-top: 12px; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+.dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.dialog-head .dialog-title { margin: 0; }
 
 .winner-dialog { text-align: center; width: min(92vw, 520px); overflow: hidden; padding-top: 30px; }
 .winner-dialog > *:not(.winner-burst) { position: relative; }
