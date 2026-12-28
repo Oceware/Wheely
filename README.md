@@ -12,13 +12,12 @@ It is plain HTML, CSS and JavaScript, with **no backend, no build step and no ex
 |---|---|
 | **Spinning wheel** | Canvas-drawn wheel with one coloured segment per name. It spins fast, slows down smoothly and stops exactly on the winner. A pointer at the top "flicks" on each segment, with optional tick sounds. |
 | **Fair random draw** | The winner comes from the browser's **cryptographic random generator** (`crypto.getRandomValues`) with rejection sampling, so every name has exactly the same chance. The wheel is then animated to land on that name, and the winner shown is read back from the wheel's final position, so the two always match. |
-| **Celebration** | A winner pop-up with a rotating sunburst, confetti in the wheel's colors and a short fanfare. The winning segment stays highlighted. |
+| **Celebration** | A result pop-up with a rotating sunburst, confetti in the wheel's colors and a short fanfare. The winning segment stays highlighted. |
 | **Color schemes** | Pastel by default. The **Colors** tab offers 6 pastel schemes (Soft Pastel, Sorbet, Ocean Mist, Spring Garden, Lavender Dusk, Peach & Sage), 2 bold ones (Retro, Vivid) and **My colors**, a custom scheme where you can change, add (up to 12) or remove colors. The whole interface (buttons, tabs, pointer, background) adapts to the selected scheme. The choice is saved in the browser. |
-| **Auto-remove winner** | By default the winner leaves the wheel after the pop-up closes, so nobody is picked twice. Use **Keep on wheel** in the pop-up, or turn the option off. |
-| **Names stay saved** | Removed winners are only hidden for the current visit (struck through in the list). The saved list stays complete: **Restore all** puts everyone back straight away, and the next visit starts with the full list. |
+| **Auto-remove picked name** | By default the picked name leaves the wheel after the pop-up closes, so nobody is picked twice. Use **Keep on wheel** in the pop-up, or turn the option off. |
+| **Names stay saved** | Picked names are only hidden for the current visit (struck through in the list). The saved list stays complete: **Restore all** puts everyone back straight away, and the next visit starts with the full list. |
 | **Manage names** | Add one name (Enter), or paste several lines at once. Click a name to edit it, use 🗑 to remove it, or use **Bulk edit** to change everything as text. **Shuffle**, **Sort** and **Clear** are also available. |
 | **Several saved lists** | The **Lists** tab keeps every list you create, most recently used first. Click a list to load it, or ➕ to add its names to the current wheel. You can rename, duplicate or delete lists. Everything is saved automatically in the browser. |
-| **Winners history** | The 🏆 **Winners** button in the header (or a click on *Last winner*) opens every past winner with the list name and time. It can be copied to the clipboard or cleared. |
 | **Share link** | **Share** copies a URL that contains the current list, so a colleague who opens it gets the same names. |
 | **Responsive & accessible** | Works on desktop, tablet and phone. Keyboard friendly (press **Space** to spin), with screen-reader announcements and support for *reduced motion*. |
 
@@ -28,13 +27,12 @@ It is plain HTML, CSS and JavaScript, with **no backend, no build step and no ex
 
 1. Type a name in **Add a name…** and press **Enter** (or paste a column of names from Excel/Teams).
 2. Click the wheel, the **SPIN** button, or press **Space**.
-3. The winner appears in a pop-up. Click **Continue** to remove them from the wheel, or **Keep on wheel** to leave them in.
+3. The picked name appears in a pop-up. Click **Continue** to remove them from the wheel, or **Keep on wheel** to leave them in.
 4. When everyone has been picked, click **Restore all** to start again.
 5. Use the **Lists** tab to switch between teams or groups.
 6. Use the **Colors** tab to pick a color scheme, or create your own under **Edit my colors**: click a circle to change a color, **+ Add color** to add one, or **Copy selected scheme** to start from an existing scheme.
-7. Click 🏆 **Winners** in the header to see the history of winners.
 
-> **Where is my data?** Lists, settings and winners are stored in your browser's `localStorage` on your own device. Nothing is sent to a server. Each colleague has their own lists. To give someone a list, use **Share**.
+> **Where is my data?** Lists and settings are stored in your browser's `localStorage` on your own device. Nothing is sent to a server. Each colleague has their own lists. To give someone a list, use **Share**.
 
 ---
 
