@@ -6,8 +6,11 @@
      lists:    [{ id, title, names: [{ id, text }], createdAt, updatedAt, lastUsed }],
      currentId: id of the list shown on the wheel,
      winners:  [{ name, list, time }]   (newest first)
-     settings: { removeWinner, sound, duration }
+     settings: { removeWinner, sound, duration, scheme, customColors }
    }
+
+   Colour schemes are defined in themes.js; `settings.scheme` is the
+   selected scheme id ('custom' = the user's own colours).
 
    "Drawn" names (already picked during this visit) are kept in
    sessionStorage as { [listId]: [nameId, ...] }. They disappear
@@ -22,12 +25,6 @@
   const MAX_NAME_LENGTH = 80;
   const MAX_WINNERS = 200;
 
-  // Distinct, vivid segment colours (cycled when there are more names)
-  const PALETTE = [
-    '#6366F1', '#EC4899', '#F59E0B', '#10B981', '#3B82F6', '#EF4444',
-    '#8B5CF6', '#14B8A6', '#F97316', '#84CC16', '#06B6D4', '#E11D48',
-  ];
-
   const DEFAULT_NAMES = ['Alice', 'Bob', 'Charlie', 'Diana', 'Ethan', 'Fatima', 'George', 'Hana'];
 
   const ICONS = {
@@ -35,6 +32,8 @@
     trash: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>',
     restore: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
     merge: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
     rename: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>',
   };
 
@@ -58,6 +57,10 @@
     keepBtn: $('keepBtn'), continueBtn: $('continueBtn'),
     bulkDialog: $('bulkDialog'), bulkText: $('bulkText'), bulkSave: $('bulkSave'), bulkCancel: $('bulkCancel'),
     shareBtn: $('shareBtn'), soundBtn: $('soundBtn'),
+    historyBtn: $('historyBtn'), historyDialog: $('historyDialog'), historyClose: $('historyClose'),
+    schemeGroups: $('schemeGroups'), customSwatches: $('customSwatches'),
+    addColorBtn: $('addColorBtn'), copySchemeBtn: $('copySchemeBtn'),
+    colorsSwatch: $('colorsSwatch'), brandLogo: $('brandLogo'),
     confetti: $('confettiCanvas'), toast: $('toast'),
   };
 
@@ -83,7 +86,11 @@
       lists: [list],
       currentId: list.id,
       winners: [],
-      settings: { removeWinner: true, sound: true, duration: 6 },
+      settings: {
+        removeWinner: true, sound: true, duration: 6,
+        scheme: Themes.DEFAULT_ID,                     // pastel by default
+        customColors: Themes.get(Themes.DEFAULT_ID).colors.slice(),
+      },
     };
   }
 
@@ -115,6 +122,9 @@
         removeWinner: s.removeWinner !== false,
         sound: s.sound !== false,
         duration: [3, 6, 10].includes(+s.duration) ? +s.duration : 6,
+        // Older saved data has no scheme: it gets the pastel default
+        scheme: Themes.isValidId(s.scheme) ? s.scheme : Themes.DEFAULT_ID,
+        customColors: Themes.sanitizeCustom(s.customColors),
       },
     };
   }
@@ -156,16 +166,16 @@
     render();
   }
 
+  /** Palette of the selected colour scheme. */
+  function palette() {
+    return Themes.get(state.settings.scheme, state.settings.customColors).colors;
+  }
+
   /** Colour of each active name, matching its wheel segment. */
   function colorMap(active) {
+    const colors = Themes.segmentColors(palette(), active.length);
     const map = new Map();
-    const n = active.length;
-    active.forEach((name, i) => {
-      let c = PALETTE[i % PALETTE.length];
-      // Avoid the last segment having the same colour as the first one (they touch)
-      if (n > 1 && i === n - 1 && c === PALETTE[0]) c = PALETTE[3];
-      map.set(name.id, c);
-    });
+    active.forEach((name, i) => map.set(name.id, colors[i]));
     return map;
   }
 
@@ -185,6 +195,8 @@
   const confetti = new Confetti(el.confetti);
 
   function render() {
+    applyTheme();
+    renderColors();
     renderWheel();
     renderNames();
     renderLists();
@@ -336,6 +348,7 @@
     }
     el.winnersEmpty.hidden = state.winners.length > 0;
     el.winnersBadge.textContent = state.winners.length;
+    el.winnersBadge.hidden = !state.winners.length;
     el.copyWinnersBtn.disabled = el.clearWinnersBtn.disabled = !state.winners.length;
   }
 
@@ -354,6 +367,157 @@
     if (!list.names.length) el.hint.textContent = 'Add some names to start';
     else if (!activeCount) el.hint.textContent = 'Everyone has been picked – use “Restore all” to start again';
     else el.hint.innerHTML = 'Click the wheel or press <kbd>Space</kbd> to spin';
+  }
+
+  /* ---------------- Colour schemes ---------------- */
+
+  /** A CSS conic-gradient showing a palette as a tiny wheel. */
+  function conic(colors) {
+    const step = 100 / colors.length;
+    return 'conic-gradient(' + colors.map((c, i) => `${c} ${i * step}% ${(i + 1) * step}%`).join(', ') + ')';
+  }
+
+  /** Pushes the interface colours of the selected scheme into CSS variables. */
+  function applyTheme() {
+    const scheme = Themes.get(state.settings.scheme, state.settings.customColors);
+    const colors = scheme.colors;
+    const ui = Themes.uiColors(colors, scheme.accent);
+    const root = document.documentElement.style;
+    root.setProperty('--accent', ui.accent);
+    root.setProperty('--accent-2', ui.accent2);
+    root.setProperty('--accent-soft', ui.accentSoft);
+    root.setProperty('--blob-1', ui.blobs[0]);
+    root.setProperty('--blob-2', ui.blobs[1]);
+    root.setProperty('--blob-3', ui.blobs[2]);
+    el.brandLogo.style.background = conic(colors);
+    el.colorsSwatch.style.background = conic(colors);
+    // Confetti: scheme colours plus the accents, so it stays visible with pastels
+    confetti.setColors(colors.concat([ui.accent, ui.accent2]));
+  }
+
+  /** Builds the scheme cards (grouped) in the Colors tab. */
+  function renderColors() {
+    const selected = state.settings.scheme;
+    el.schemeGroups.textContent = '';
+
+    const groups = new Map();
+    Themes.SCHEMES.forEach((sch) => {
+      if (!groups.has(sch.group)) groups.set(sch.group, []);
+      groups.get(sch.group).push(sch);
+    });
+    groups.set('Custom', [Themes.get(Themes.CUSTOM_ID, state.settings.customColors)]);
+
+    for (const [name, schemes] of groups) {
+      const section = document.createElement('section');
+      section.className = 'scheme-group';
+      const h = document.createElement('h3');
+      h.className = 'group-title';
+      h.textContent = name;
+      const grid = document.createElement('div');
+      grid.className = 'scheme-grid';
+      schemes.forEach((sch) => grid.appendChild(schemeCard(sch, sch.id === selected)));
+      section.append(h, grid);
+      el.schemeGroups.appendChild(section);
+    }
+    renderCustomSwatches();
+  }
+
+  function schemeCard(sch, isSelected) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'scheme-card' + (isSelected ? ' is-selected' : '');
+    b.dataset.scheme = sch.id;
+    b.setAttribute('aria-pressed', String(isSelected));
+    b.title = `Use the “${sch.name}” colors`;
+
+    const wheelPreview = document.createElement('span');
+    wheelPreview.className = 'scheme-wheel';
+    wheelPreview.style.background = conic(sch.colors);
+
+    const info = document.createElement('span');
+    info.className = 'scheme-info';
+    const label = document.createElement('span');
+    label.className = 'scheme-name';
+    label.textContent = sch.name;
+    const strip = document.createElement('span');
+    strip.className = 'scheme-strip';
+    sch.colors.forEach((c) => {
+      const i = document.createElement('i');
+      i.style.background = c;
+      strip.appendChild(i);
+    });
+    info.append(label, strip);
+
+    const check = document.createElement('span');
+    check.className = 'scheme-check';
+    check.innerHTML = ICONS.check;   // static icon markup only
+    b.append(wheelPreview, info, check);
+    return b;
+  }
+
+  /** The editable colour circles of the custom scheme. */
+  function renderCustomSwatches() {
+    const colors = state.settings.customColors;
+    el.customSwatches.textContent = '';
+    colors.forEach((c, i) => {
+      const wrap = document.createElement('span');
+      wrap.className = 'swatch';
+      wrap.dataset.index = i;
+
+      const label = document.createElement('label');
+      label.className = 'swatch-color';
+      label.style.background = c;
+      label.title = 'Change this color';
+      const input = document.createElement('input');
+      input.type = 'color';
+      input.value = c.toLowerCase();
+      input.setAttribute('aria-label', `Color ${i + 1}`);
+      input.dataset.index = i;
+      label.appendChild(input);
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'swatch-remove';
+      remove.dataset.index = i;
+      remove.setAttribute('aria-label', `Remove color ${i + 1}`);
+      remove.title = 'Remove';
+      remove.innerHTML = ICONS.close;
+      remove.disabled = colors.length <= Themes.MIN_CUSTOM;
+
+      wrap.append(label, remove);
+      el.customSwatches.appendChild(wrap);
+    });
+    el.addColorBtn.disabled = colors.length >= Themes.MAX_CUSTOM;
+    el.copySchemeBtn.disabled = state.settings.scheme === Themes.CUSTOM_ID;
+  }
+
+  function selectScheme(id) {
+    if (!Themes.isValidId(id) || id === state.settings.scheme) return;
+    state.settings.scheme = id;
+    persist();
+    render();
+  }
+
+  /** Lightweight update while a colour picker is being dragged (no DOM rebuild). */
+  function previewCustomColor(index, value) {
+    state.settings.customColors[index] = value.toUpperCase();
+    state.settings.scheme = Themes.CUSTOM_ID;
+    const sw = el.customSwatches.querySelector(`.swatch[data-index="${index}"] .swatch-color`);
+    if (sw) sw.style.background = value;
+    // Refresh the custom card preview and the selection state
+    el.schemeGroups.querySelectorAll('.scheme-card').forEach((card) => {
+      const on = card.dataset.scheme === Themes.CUSTOM_ID;
+      card.classList.toggle('is-selected', on);
+      card.setAttribute('aria-pressed', String(on));
+      if (on) {
+        card.querySelector('.scheme-wheel').style.background = conic(state.settings.customColors);
+        const dot = card.querySelectorAll('.scheme-strip i')[index];
+        if (dot) dot.style.background = value;
+      }
+    });
+    el.copySchemeBtn.disabled = true;
+    applyTheme();
+    renderWheel();
   }
 
   /* ---------------- Name actions ---------------- */
@@ -440,7 +604,7 @@
   }
 
   async function spin() {
-    if (spinning || el.winnerDialog.open || el.bulkDialog.open) return;
+    if (spinning || el.winnerDialog.open || el.bulkDialog.open || el.historyDialog.open) return;
     if (editingId) { editingId = null; renderNames(); }
     const active = activeNames();
     if (!active.length) {
@@ -736,6 +900,58 @@
     persist(); renderWinners();
   });
 
+  // Colors tab: pick a scheme
+  el.schemeGroups.addEventListener('click', (e) => {
+    const card = e.target.closest('.scheme-card');
+    if (card) selectScheme(card.dataset.scheme);
+  });
+  // Custom colours: live preview while picking, save when the picker closes
+  el.customSwatches.addEventListener('input', (e) => {
+    if (e.target.type === 'color') previewCustomColor(+e.target.dataset.index, e.target.value);
+  });
+  el.customSwatches.addEventListener('change', (e) => {
+    if (e.target.type !== 'color') return;
+    previewCustomColor(+e.target.dataset.index, e.target.value);
+    persist();
+    renderNames();      // update the colour dots in the names list
+  });
+  el.customSwatches.addEventListener('click', (e) => {
+    const btn = e.target.closest('.swatch-remove');
+    if (!btn || btn.disabled) return;
+    state.settings.customColors.splice(+btn.dataset.index, 1);
+    state.settings.scheme = Themes.CUSTOM_ID;
+    persist(); render();
+  });
+  el.addColorBtn.addEventListener('click', () => {
+    const colors = state.settings.customColors;
+    if (colors.length >= Themes.MAX_CUSTOM) return;
+    // Suggest a colour from the default pastel scheme not used yet
+    const pool = Themes.SCHEMES.flatMap((s) => s.colors);
+    colors.push(pool.find((c) => !colors.includes(c)) || '#CCCCCC');
+    state.settings.scheme = Themes.CUSTOM_ID;
+    persist(); render();
+    // Open the picker of the new colour right away
+    const inputs = el.customSwatches.querySelectorAll('input[type="color"]');
+    if (inputs.length) inputs[inputs.length - 1].focus();
+  });
+  el.copySchemeBtn.addEventListener('click', () => {
+    const src = Themes.get(state.settings.scheme, state.settings.customColors);
+    state.settings.customColors = src.colors.slice(0, Themes.MAX_CUSTOM);
+    state.settings.scheme = Themes.CUSTOM_ID;
+    persist(); render();
+    toast(`“${src.name}” copied to My colors`);
+  });
+
+  // Winners history dialog (header button or the "Last winner" pill)
+  function openHistory() {
+    renderWinners();
+    el.historyDialog.showModal();
+  }
+  el.historyBtn.addEventListener('click', openHistory);
+  el.lastWinner.addEventListener('click', openHistory);
+  el.historyClose.addEventListener('click', () => el.historyDialog.close());
+  el.historyDialog.addEventListener('click', (e) => { if (e.target === el.historyDialog) el.historyDialog.close(); });
+
   // Keep several open tabs in sync
   window.addEventListener('storage', (e) => {
     if (e.key && e.key.startsWith('wheelOfNames.state') && !spinning) {
@@ -751,5 +967,5 @@
   render();
 
   // Exposed for automated tests / debugging in the console
-  window.WheelApp = { state: () => state, activeNames, spin, wheel };
+  window.WheelApp = { state: () => state, activeNames, spin, wheel, palette };
 })();

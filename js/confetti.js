@@ -6,15 +6,21 @@
 (function (global) {
   'use strict';
 
-  const COLORS = ['#6366F1', '#EC4899', '#F59E0B', '#10B981', '#3B82F6', '#EF4444', '#FDE68A', '#A78BFA'];
+  const DEFAULT_COLORS = ['#6366F1', '#EC4899', '#F59E0B', '#10B981', '#3B82F6', '#EF4444', '#FDE68A', '#A78BFA'];
 
   function Confetti(canvas) {
+    this.colors = DEFAULT_COLORS;
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.particles = [];
     this.running = false;
     this._frame = this._frame.bind(this);
   }
+
+  /** Confetti uses the colours of the current wheel scheme. */
+  Confetti.prototype.setColors = function (colors) {
+    if (Array.isArray(colors) && colors.length) this.colors = colors.slice();
+  };
 
   Confetti.prototype._resize = function () {
     const dpr = global.devicePixelRatio || 1;
@@ -44,7 +50,7 @@
         x: s.x, y: s.y,
         vx: Math.cos(a) * speed, vy: Math.sin(a) * speed,
         size: 6 + rnd() * 7,
-        color: COLORS[(rnd() * COLORS.length) | 0],
+        color: this.colors[(rnd() * this.colors.length) | 0],
         rot: rnd() * Math.PI, vr: (rnd() - 0.5) * 0.35,
         shape: rnd() < 0.3 ? 'circle' : 'rect',
         life: 0, maxLife: 140 + rnd() * 80,

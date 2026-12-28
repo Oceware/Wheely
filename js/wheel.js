@@ -26,15 +26,9 @@
   /** Ease-out quartic: fast start, long smooth slowdown. */
   const easeOut = (t) => 1 - Math.pow(1 - t, 4);
 
-  /** Picks black or white text depending on the segment colour. */
-  function textColorFor(hex) {
-    const c = hex.replace('#', '');
-    const r = parseInt(c.substr(0, 2), 16) / 255;
-    const g = parseInt(c.substr(2, 2), 16) / 255;
-    const b = parseInt(c.substr(4, 2), 16) / 255;
-    const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    return lum > 0.6 ? '#1f2937' : '#ffffff';
-  }
+  /** Dark or white label, whichever has the best contrast (see themes.js). */
+  const textColorFor = (hex) => Themes.textOn(hex);
+  const INK = '#2B2540';   // dark text / outline colour used across the design
 
   class Wheel {
     /**
@@ -145,12 +139,13 @@
         ctx.fillStyle = color;
         ctx.fill();
         if (n > 1) {
-          ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-          ctx.lineWidth = Math.max(1, size * 0.003);
+          ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+          ctx.lineWidth = Math.max(1.5, size * 0.004);
           ctx.stroke();
         }
         if (dimmed) {
-          ctx.fillStyle = 'rgba(10,12,30,0.55)';
+          // Soft white wash on the non-winning segments
+          ctx.fillStyle = 'rgba(255,255,255,0.62)';
           ctx.fill();
         }
 
@@ -161,12 +156,19 @@
           ctx.textAlign = 'right';
           ctx.textBaseline = 'middle';
           ctx.font = `700 ${fontSize}px Inter, "Segoe UI", system-ui, sans-serif`;
-          ctx.fillStyle = dimmed ? 'rgba(255,255,255,0.45)' : textColorFor(color);
+          ctx.fillStyle = dimmed ? 'rgba(43,37,64,0.3)' : textColorFor(color);
           ctx.fillText(this._fit(label, maxTextWidth), radius - radius * 0.07, 0);
           ctx.restore();
         }
       }
       ctx.restore();
+
+      // Thin inner line between the segments and the rim
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, TAU);
+      ctx.strokeStyle = 'rgba(43,37,64,0.08)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
 
       // Highlight ring around the winning segment
       if (this.highlight >= 0 && this.highlight < n) {
@@ -178,14 +180,15 @@
         ctx.arc(0, 0, radius, this.highlight * seg, (this.highlight + 1) * seg);
         ctx.closePath();
         ctx.lineWidth = Math.max(3, size * 0.008);
-        ctx.strokeStyle = '#ffffff';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = INK;
         ctx.stroke();
         ctx.restore();
       }
 
       // Small studs on the rim (purely decorative)
       const studs = Math.min(36, Math.max(12, n));
-      ctx.fillStyle = 'rgba(17,24,39,0.18)';
+      ctx.fillStyle = 'rgba(43,37,64,0.13)';
       for (let i = 0; i < studs; i++) {
         const a = this.rotation + (i / studs) * TAU;
         ctx.beginPath();
@@ -199,11 +202,18 @@
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, TAU);
       const g = ctx.createLinearGradient(0, 0, this.size, this.size);
-      g.addColorStop(0, '#2a2f55');
-      g.addColorStop(1, '#3b2a5a');
+      g.addColorStop(0, '#F1ECFA');
+      g.addColorStop(1, '#FCEFF3');
       ctx.fillStyle = g;
       ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,0.8)';
+      ctx.setLineDash([6, 8]);
+      ctx.strokeStyle = 'rgba(43,37,64,0.15)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * 0.82, 0, TAU);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(43,37,64,0.55)';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       const fs = Math.max(12, radius * 0.07);

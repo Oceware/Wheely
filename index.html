@@ -4,21 +4,29 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Wheel of Names – enter a list of names and spin the wheel to pick one at random.">
-  <meta name="theme-color" content="#111827">
+  <meta name="theme-color" content="#F7F4FB">
   <title>Wheel of Names</title>
-  <!-- Inline SVG favicon: no extra file to deploy -->
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%236366F1'/%3E%3Cpath d='M50 50 L50 4 A46 46 0 0 1 96 50Z' fill='%23EC4899'/%3E%3Cpath d='M50 50 L96 50 A46 46 0 0 1 50 96Z' fill='%23F59E0B'/%3E%3Cpath d='M50 50 L50 96 A46 46 0 0 1 4 50Z' fill='%2310B981'/%3E%3Ccircle cx='50' cy='50' r='10' fill='white'/%3E%3C/svg%3E">
+  <!-- Inline SVG favicon (pastel): no extra file to deploy -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='white'/%3E%3Cpath d='M50 50 L50 6 A44 44 0 0 1 94 50Z' fill='%23F8B4C4'/%3E%3Cpath d='M50 50 L94 50 A44 44 0 0 1 50 94Z' fill='%23FDF0A6'/%3E%3Cpath d='M50 50 L50 94 A44 44 0 0 1 6 50Z' fill='%23A9D8F0'/%3E%3Cpath d='M50 50 L6 50 A44 44 0 0 1 50 6Z' fill='%23C9B8F0'/%3E%3Ccircle cx='50' cy='50' r='11' fill='%236B5BB5'/%3E%3C/svg%3E">
   <!-- Relative paths so the site works from https://<user>.github.io/<repo>/ -->
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <!-- Soft coloured background shapes (tinted from the active colour scheme) -->
+  <div class="bg-blobs" aria-hidden="true"><span></span><span></span><span></span></div>
+
   <!-- ============ Header ============ -->
   <header class="app-header">
     <div class="brand">
-      <span class="brand-logo" aria-hidden="true"></span>
+      <span class="brand-logo" id="brandLogo" aria-hidden="true"></span>
       <h1>Wheel of Names</h1>
     </div>
     <div class="header-actions">
+      <button id="historyBtn" class="btn btn-ghost" type="button" title="Winners history">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>
+        <span class="label">Winners</span>
+        <span class="badge" id="winnersBadge">0</span>
+      </button>
       <button id="shareBtn" class="btn btn-ghost" type="button" title="Copy a link containing the current names">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>
         <span class="label">Share</span>
@@ -45,11 +53,11 @@
 
       <p class="hint" id="hint">Click the wheel or press <kbd>Space</kbd> to spin</p>
 
-      <!-- Last winner, announced to screen readers -->
-      <div class="last-winner" id="lastWinner" aria-live="polite" hidden>
+      <!-- Last winner, announced to screen readers; click to open the history -->
+      <button class="last-winner" id="lastWinner" type="button" aria-live="polite" title="Show winners history" hidden>
         <span class="last-winner-label">Last winner</span>
         <span class="last-winner-name" id="lastWinnerName"></span>
-      </div>
+      </button>
     </section>
 
     <!-- ============ Side panel ============ -->
@@ -57,7 +65,7 @@
       <div class="tabs" role="tablist">
         <button class="tab is-active" role="tab" aria-selected="true" aria-controls="tab-names" id="tabbtn-names" data-tab="names">Names <span class="badge" id="namesBadge">0</span></button>
         <button class="tab" role="tab" aria-selected="false" aria-controls="tab-lists" id="tabbtn-lists" data-tab="lists">Lists <span class="badge" id="listsBadge">0</span></button>
-        <button class="tab" role="tab" aria-selected="false" aria-controls="tab-winners" id="tabbtn-winners" data-tab="winners">Winners <span class="badge" id="winnersBadge">0</span></button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="tab-colors" id="tabbtn-colors" data-tab="colors">Colors <span class="tab-swatch" id="colorsSwatch" aria-hidden="true"></span></button>
       </div>
 
       <!-- ----- Names tab ----- -->
@@ -109,14 +117,26 @@
         <ul class="saved-lists" id="savedLists"></ul>
       </div>
 
-      <!-- ----- Winners tab ----- -->
-      <div class="tab-panel" id="tab-winners" role="tabpanel" aria-labelledby="tabbtn-winners" hidden>
-        <div class="toolbar">
-          <button class="btn btn-small" type="button" id="copyWinnersBtn">Copy</button>
-          <button class="btn btn-small btn-danger-ghost" type="button" id="clearWinnersBtn">Clear history</button>
-        </div>
-        <ol class="winner-list" id="winnerList"></ol>
-        <p class="empty" id="winnersEmpty">No winners yet. Spin the wheel!</p>
+      <!-- ----- Colors tab ----- -->
+      <div class="tab-panel" id="tab-colors" role="tabpanel" aria-labelledby="tabbtn-colors" hidden>
+        <p class="muted">Choose a color scheme for the wheel. The whole interface follows it, and your choice is saved in this browser.</p>
+        <!-- Scheme cards are generated by app.js from js/themes.js, grouped (Pastel, Bold, Custom) -->
+        <div id="schemeGroups" class="scheme-groups"></div>
+
+        <!-- Custom scheme editor -->
+        <section class="custom-scheme" id="customScheme" aria-labelledby="customTitle">
+          <div class="custom-head">
+            <div>
+              <h3 id="customTitle" class="group-title">Edit my colors</h3>
+              <p class="muted small">Click a color to change it. Editing switches the wheel to your colors.</p>
+            </div>
+          </div>
+          <div class="custom-swatches" id="customSwatches"></div>
+          <div class="toolbar">
+            <button class="btn btn-small" type="button" id="addColorBtn">+ Add color</button>
+            <button class="btn btn-small" type="button" id="copySchemeBtn" title="Start from the selected scheme">Copy selected scheme</button>
+          </div>
+        </section>
       </div>
     </aside>
   </main>
@@ -127,12 +147,29 @@
 
   <!-- ============ Winner dialog ============ -->
   <dialog id="winnerDialog" class="dialog winner-dialog" aria-labelledby="winnerTitle">
+    <div class="winner-burst" aria-hidden="true"></div>
     <p class="winner-kicker">We have a winner!</p>
     <h2 id="winnerTitle" class="winner-name"></h2>
     <p class="winner-sub" id="winnerSub"></p>
     <div class="dialog-actions">
       <button class="btn" type="button" id="keepBtn">Keep on wheel</button>
       <button class="btn btn-primary" type="button" id="continueBtn">Continue</button>
+    </div>
+  </dialog>
+
+  <!-- ============ Winners history dialog (replaces the former Winners tab) ============ -->
+  <dialog id="historyDialog" class="dialog history-dialog" aria-labelledby="historyTitle">
+    <div class="dialog-head">
+      <h2 id="historyTitle" class="dialog-title">Winners history</h2>
+      <button class="icon-btn" type="button" id="historyClose" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <ol class="winner-list" id="winnerList"></ol>
+    <p class="empty" id="winnersEmpty">No winners yet. Spin the wheel!</p>
+    <div class="dialog-actions">
+      <button class="btn btn-small btn-danger-ghost" type="button" id="clearWinnersBtn">Clear history</button>
+      <button class="btn btn-small" type="button" id="copyWinnersBtn">Copy</button>
     </div>
   </dialog>
 
@@ -156,6 +193,7 @@
   <!-- Scripts: plain (non-module) scripts so the app also works when opened from disk -->
   <script src="js/random.js"></script>
   <script src="js/storage.js"></script>
+  <script src="js/themes.js"></script>
   <script src="js/sound.js"></script>
   <script src="js/confetti.js"></script>
   <script src="js/wheel.js"></script>
