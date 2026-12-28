@@ -243,7 +243,7 @@ kbd {
   background: var(--card); color: var(--ink-2);
 }
 
-.last-pick {
+.last-winner {
   display: inline-flex; align-items: baseline; gap: 10px;
   padding: 10px 20px;
   border-radius: 999px;
@@ -251,10 +251,11 @@ kbd {
   border: 1px solid var(--line);
   box-shadow: var(--shadow-sm);
   max-width: 100%;
+  transition: border-color .15s, transform .1s;
 }
-.last-pick[hidden] { display: none; }
-.last-pick-label { color: var(--muted); font-size: 0.74rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em; }
-.last-pick-name { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.last-winner[hidden] { display: none; }
+.last-winner-label { color: var(--muted); font-size: 0.74rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em; }
+.last-winner-name { font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---------- Side panel ---------- */
 .panel {
@@ -351,8 +352,7 @@ kbd {
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   cursor: text;
   padding: 5px 0;
-  font-size: 1.2rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 .name-edit { flex: 1; padding: 5px 9px; }
 .row-actions { display: flex; gap: 2px; flex: none; }
@@ -388,8 +388,6 @@ kbd {
   font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
   margin-left: 8px; padding: 2px 7px; border-radius: 999px; vertical-align: 2px;
 }
-
-
 
 /* Settings */
 .settings { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 4px; display: flex; flex-direction: column; gap: 12px; font-size: 0.9rem; color: var(--ink-2); }
