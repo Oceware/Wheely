@@ -123,7 +123,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn:active:not(:disabled) { transform: translateY(1px); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
 .btn:focus-visible, .input:focus-visible, .tab:focus-visible, .spin-btn:focus-visible,
-.icon-btn:focus-visible, .scheme-card:focus-visible, .last-winner:focus-visible, .saved-list-main:focus-visible {
+.icon-btn:focus-visible, .scheme-card:focus-visible, .saved-list-main:focus-visible {
   outline: 3px solid var(--accent); outline-offset: 2px;
 }
 .btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -251,10 +251,8 @@ kbd {
   border: 1px solid var(--line);
   box-shadow: var(--shadow-sm);
   max-width: 100%;
-  cursor: pointer;
   transition: border-color .15s, transform .1s;
 }
-.last-winner:hover { border-color: var(--accent); }
 .last-winner[hidden] { display: none; }
 .last-winner-label { color: var(--muted); font-size: 0.74rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em; }
 .last-winner-name { font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -331,7 +329,7 @@ kbd {
 .empty[hidden] { display: none; }
 
 /* Name rows */
-.name-list, .saved-lists, .winner-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.name-list, .saved-lists { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .name-item {
   display: flex; align-items: center; gap: 11px;
   padding: 5px 5px 5px 12px;
@@ -390,15 +388,6 @@ kbd {
   font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
   margin-left: 8px; padding: 2px 7px; border-radius: 999px; vertical-align: 2px;
 }
-
-/* Winners history */
-.winner-list li {
-  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
-  padding: 10px 14px; border-radius: var(--radius-sm); background: var(--surface);
-}
-.winner-list li:first-child { background: var(--accent-soft); }
-.winner-list .w-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.winner-list .w-meta { color: var(--muted); font-size: 0.78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Settings */
 .settings { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 4px; display: flex; flex-direction: column; gap: 12px; font-size: 0.9rem; color: var(--ink-2); }
@@ -534,9 +523,6 @@ kbd {
 .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
 .dialog-head .dialog-title { margin: 0; }
 
-.history-dialog { width: min(92vw, 460px); }
-.history-dialog .winner-list { max-height: min(55vh, 420px); overflow-y: auto; }
-
 .winner-dialog { text-align: center; width: min(92vw, 520px); overflow: hidden; padding-top: 30px; }
 .winner-dialog > *:not(.winner-burst) { position: relative; }
 .winner-dialog .dialog-actions { justify-content: center; }
@@ -610,8 +596,8 @@ kbd {
   .scheme-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
 }
 @media (max-width: 560px) {
-  #historyBtn .label, #shareBtn .label { display: none; }
-  #historyBtn, #shareBtn { padding: 9px; }
+  #shareBtn .label { display: none; }
+  #shareBtn { padding: 9px; }
 }
 @media (max-width: 480px) {
   .app-header { padding: 12px 14px; }
