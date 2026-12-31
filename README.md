@@ -13,24 +13,25 @@ It is plain HTML, CSS and JavaScript, with **no backend, no build step and no ex
 | **Spinning wheel** | Canvas-drawn wheel with one coloured segment per name. It spins fast, slows down smoothly and stops exactly on the winner. A pointer at the top "flicks" on each segment, with optional tick sounds. |
 | **Fair random draw** | The winner comes from the browser's **cryptographic random generator** (`crypto.getRandomValues`) with rejection sampling, so every name has exactly the same chance. The wheel is then animated to land on that name, and the winner shown is read back from the wheel's final position, so the two always match. |
 | **Celebration** | A winner pop-up with a rotating sunburst, confetti in the wheel's colors and a short fanfare. The winning segment stays highlighted. |
-| **Color schemes** | Pastel by default. The **Colors** tab offers 6 pastel schemes (Soft Pastel, Sorbet, Ocean Mist, Spring Garden, Lavender Dusk, Peach & Sage), 2 bold ones (Retro, Vivid) and **My colors**, a custom scheme where you can change, add (up to 12) or remove colors. The whole interface (buttons, tabs, pointer, background) adapts to the selected scheme. The choice is saved in the browser. |
+| **Color schemes** | Pastel by default. The **Colors** section offers 6 pastel schemes (Soft Pastel, Sorbet, Ocean Mist, Spring Garden, Lavender Dusk, Peach & Sage), 2 bold ones (Retro, Vivid) and **My colors**, a custom scheme where you can change, add (up to 12) or remove colors. The whole interface (buttons, tabs, pointer, background) adapts to the selected scheme. The choice is saved in the browser. |
 | **Auto-remove winner** | By default the winner leaves the wheel after the pop-up closes, so nobody is picked twice. Use **Keep on wheel** in the pop-up, or turn the option off. |
-| **Names stay saved** | Removed winners are only hidden for the current visit (struck through in the list). The saved list stays complete: **Restore all** puts everyone back straight away, and the next visit starts with the full list. |
-| **Manage names** | Add one name (Enter), or paste several lines at once. Click a name to edit it, use 🗑 to remove it, or use **Bulk edit** to change everything as text. **Shuffle**, **Sort** and **Clear** are also available. |
-| **Several saved lists** | The **Lists** tab keeps every list you create, most recently used first. Click a list to load it, or ➕ to add its names to the current wheel. You can rename, duplicate or delete lists. Everything is saved automatically in the browser. |
-| **Share link** | **Share** copies a URL that contains the current list, so a colleague who opens it gets the same names. |
+| **Names stay saved** | Picked people are only off the wheel for the current visit. The saved list stays complete: **Reset all** puts everyone back straight away, and the next visit starts with the full lists. |
+| **Play screen** | The wheel with its options. Click lists to add them to the wheel or remove them, or **Only** to switch to a single list. ↺ puts a list's picked people back. Click a person to take them off the wheel (for example, someone absent) or put them back. |
+| **Lists & people screen** | Create lists, search them, and add people by typing, choosing from the people you already have, or pasting several names. Tick people to add them to a list, remove them or delete them together. **Everyone** shows all the people, including those in no list. Everything is saved automatically in the browser. |
+| **One person, several lists** | The same person can belong to several lists. They appear only once on the wheel, even when several of their lists are selected. Names are compared without upper/lower case, so two different people need different names (for example "Alice B" and "Alice M"). |
+| **Share link** | **Share** copies a URL that contains the names of the selected lists, so a colleague who opens it gets the same names. |
 | **Responsive & accessible** | Works on desktop, tablet and phone. Keyboard friendly (press **Space** to spin), with screen-reader announcements and support for *reduced motion*. |
 
 ---
 
 ## 🚀 Using the app
 
-1. Type a name in **Add a name…** and press **Enter** (or paste a column of names from Excel/Teams).
-2. Click the wheel, the **SPIN** button, or press **Space**.
-3. The winner appears in a pop-up. Click **Continue** to remove them from the wheel, or **Keep on wheel** to leave them in.
-4. When everyone has been picked, click **Restore all** to start again.
-5. Use the **Lists** tab to switch between teams or groups.
-6. Use the **Colors** tab to pick a color scheme, or create your own under **Edit my colors**: click a circle to change a color, **+ Add color** to add one, or **Copy selected scheme** to start from an existing scheme.
+1. Open **Lists & people** and click **+ New list**. Type its name and press **Enter**.
+2. Add people: type a name and press **Enter**, choose someone you already have, or click **Add several** to paste names.
+3. Click **Spin this list**. In **Play**, you can add more lists to the wheel.
+4. Click the wheel, the **SPIN** button, or press **Space**. The winner appears in a pop-up.
+5. When everyone has been picked, click **Reset all** to start again.
+6. Open **Colors** in the wheel options to pick a color scheme, or create your own under **Edit my colors**.
 
 > **Where is my data?** Lists and settings are stored in your browser's `localStorage` on your own device. Nothing is sent to a server. Each colleague has their own lists. To give someone a list, use **Share**.
 

@@ -59,6 +59,7 @@
     /** Matches the canvas bitmap to its CSS size × devicePixelRatio. */
     resize() {
       const rect = this.canvas.getBoundingClientRect();
+      if (!rect.width) return;   // hidden (other screen shown): keep the current size
       const css = Math.max(1, Math.round(Math.min(rect.width, rect.height)));
       const dpr = global.devicePixelRatio || 1;
       if (css === this.size && this.canvas.width === Math.round(css * dpr)) return;
